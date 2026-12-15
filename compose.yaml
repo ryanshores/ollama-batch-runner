@@ -1,0 +1,15 @@
+services:
+  batch:
+    image: ghcr.io/ryanshores/ollama-batch-runner:latest
+    restart: unless-stopped
+    ports: ["127.0.0.1:8000:8000"]
+    environment:
+      BATCH_API_KEY: ${BATCH_API_KEY:?set BATCH_API_KEY}
+      LITELLM_BASE_URL: ${LITELLM_BASE_URL:-http://host.docker.internal:4000/v1}
+      LITELLM_API_KEY: ${LITELLM_API_KEY:-}
+      BATCH_TRANSPORT: ${BATCH_TRANSPORT:-proxy}
+      BATCH_CONCURRENCY: ${BATCH_CONCURRENCY:-4}
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    volumes: ["batch-data:/data"]
+volumes:
+  batch-data:

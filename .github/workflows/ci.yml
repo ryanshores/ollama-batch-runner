@@ -1,0 +1,25 @@
+name: Tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ['3.11', '3.12', '3.13']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked --extra server --python ${{ matrix.python }}
+      - run: |
+          .venv/bin/ruff check src tests examples
+          .venv/bin/ruff format --check src tests examples
+          .venv/bin/mypy src
+          .venv/bin/pytest -q
+          uv build
+          uvx --from dist/*.whl ollama-batch --help

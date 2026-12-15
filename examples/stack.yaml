@@ -1,0 +1,10 @@
+services:
+  ollama:
+    image: ollama/ollama
+    volumes: ["models:/root/.ollama"]
+  batch:
+    environment:
+      BATCH_TRANSPORT: litellm
+      LITELLM_BASE_URL: http://ollama:11434
+volumes:
+  models:
